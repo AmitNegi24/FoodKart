@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: service-registry
+  namespace: foodkart
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: service-registry
+
+  template:
+    metadata:
+      labels:
+        app: service-registry
+
+    spec:
+      containers:
+        - name: service-registry
+          image: foodkart-service-registry:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8761
+
+          resources:
+            requests:
+              memory: "256Mi"
+            limits:
+              memory: "512Mi"

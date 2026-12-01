@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: restaurant-ingress1
+  namespace: foodkart
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: foodkart.local
+      http:
+        paths:
+          - path: /restaurants
+            pathType: Prefix
+            backend:
+              service:
+                name: restaurant-service
+                port:
+                  number: 8081
