@@ -39,7 +39,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/register" ,
                                 "/auth/login" ,
-                                "/actuator/health")
+                                "/actuator/health",
+                                "/error")
                         .permitAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
