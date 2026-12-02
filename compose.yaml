@@ -44,6 +44,8 @@ services:
       - "8083:8083"
     env_file:
       - ${AUTH_SERVICE_ENV_FILE:-./auth-service/.env}
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
 
   order-service:
     <<: *common
