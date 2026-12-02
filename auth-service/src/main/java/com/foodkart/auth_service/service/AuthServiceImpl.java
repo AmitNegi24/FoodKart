@@ -4,6 +4,7 @@ import com.foodkart.auth_service.dto.AuthResponseDTO;
 import com.foodkart.auth_service.dto.LoginRequestDTO;
 import com.foodkart.auth_service.entity.User;
 import com.foodkart.auth_service.exception.AuthFailedException;
+import com.foodkart.auth_service.exception.EmailAlreadyExistsException;
 import com.foodkart.auth_service.repository.UserRepository;
 import com.foodkart.auth_service.security.JWTService;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,7 @@ public class AuthServiceImpl implements AuthService {
     public String register(String name, String email, String password) {
 
         if (userRepository.existsByEmail(email)) {
-            throw new RuntimeException("Email already registered");
+            throw new EmailAlreadyExistsException("Email already registered");
         }
 
         User user = User.builder()
