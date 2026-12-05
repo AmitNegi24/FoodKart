@@ -19,13 +19,9 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Map;
-import java.util.LinkedHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -200,7 +196,11 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public OrderResponseDTO getOrderById(Long id) {
-        Optional<Order> order = orderRepository.findById(id);
+        String userEmail = Objects.requireNonNull(SecurityContextHolder
+                        .getContext()
+                        .getAuthentication())
+                .getName();
+        Optional<Order> order = orderRepository.findByIdAndUserEmail(id, userEmail);
         if (order.isEmpty()) {
             throw new OrderNotFoundException("Order not found");
         }
@@ -225,6 +225,33 @@ public class OrderServiceImpl implements OrderService {
                 .createdAt(order.get().getCreatedAt())
                 .items(orderItems)
                 .build();
+    }
+
+    public List<OrderResponseDTO> getMyOrders(String email) {
+
+        List<Order> orders = orderRepository.findByUserEmail(email);
+
+        return orders.stream()
+                .map(order -> OrderResponseDTO.builder()
+                        .id(order.getId())
+                        .userEmailId(order.getUserEmail())
+                        .restaurantId(order.getRestaurantId())
+                        .totalAmount(order.getTotalAmount())
+                        .status(order.getStatus())
+                        .createdAt(order.getCreatedAt())
+
+                        // Convert each order's items into item DTOs
+                        .items(order.getItems().stream()
+                                .map(item -> OrderItemResponseDTO.builder()
+                                        .menuItemId(item.getMenuItemId())
+                                        .itemName(item.getItemName())
+                                        .quantity(item.getQuantity())
+                                        .price(item.getPrice())
+                                        .build())
+                                .toList())
+
+                        .build())
+                .toList();
     }
 
 
