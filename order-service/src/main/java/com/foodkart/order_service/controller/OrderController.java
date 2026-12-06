@@ -56,9 +56,9 @@ public class OrderController {
         );
     }
 
-    @GetMapping("/my-orders")
+    @GetMapping("/myOrders")
     public ResponseEntity<List<OrderResponseDTO>> getMyOrders() {
-
+        log.info("My order API clicked");
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 

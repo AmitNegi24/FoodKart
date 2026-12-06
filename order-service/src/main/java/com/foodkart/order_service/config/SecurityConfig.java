@@ -27,7 +27,8 @@ public class SecurityConfig {
                         .requestMatchers("/orders/createOrder",
                                 "/orders/getOrderById/{id}",
                                 "/orders/{id}/start-preparing",
-                                "/orders/{id}/ready-for-pickup")
+                                "/orders/{id}/ready-for-pickup",
+                                "/orders/myOrders")
                         .authenticated()
                         .requestMatchers("/actuator/**")
                         .permitAll()
