@@ -13,11 +13,13 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 .allowedOrigins(
                         "http://localhost:4200",
+                        "http://localhost:5173",
                         "http://192.168.1.8:4200",
                         "http://172.27.208.1:4200/"
                 )
                 .allowedMethods(
                         "GET", "POST", "PUT",
+                        "PATCH",
                         "DELETE", "OPTIONS"
                 )
                 .allowedHeaders("*")
