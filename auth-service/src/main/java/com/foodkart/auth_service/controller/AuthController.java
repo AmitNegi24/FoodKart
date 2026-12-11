@@ -8,7 +8,9 @@ import com.foodkart.auth_service.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,11 +39,24 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login(
-            @Valid @RequestBody LoginRequestDTO loginRequestDTO){
-        log.info("USER TRYING TO LOGIN, VALIDATING CREDENTIALS. USER EMAILID :" + loginRequestDTO.getEmail());
+    public ResponseEntity<Void> login(
+            @Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+
+        log.info("User trying to login: {}", loginRequestDTO.getEmail());
+
         AuthResponseDTO response = authService.login(loginRequestDTO);
-        return ResponseEntity.ok(response);
+
+        ResponseCookie cookie = ResponseCookie
+                .from("foodkart_token", response.getToken())
+                .httpOnly(true)
+                .secure(false) // Local development only; true in production with HTTPS
+                .path("/")
+                .sameSite("Lax")
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
     }
     @GetMapping("/test")
     public String test() {
