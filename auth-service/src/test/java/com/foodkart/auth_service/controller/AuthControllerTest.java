@@ -1,3 +1,4 @@
+
 package com.foodkart.auth_service.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthControllerTest {
@@ -66,7 +67,9 @@ class AuthControllerTest {
 
         assertEquals(HttpStatus.CREATED, result.getStatusCode());
         assertEquals("User registered successfully", result.getBody());
-        verify(authService, times(1)).register("Test User", "test@example.com", "password123");
+
+        verify(authService, times(1))
+                .register("Test User", "test@example.com", "password123");
     }
 
     @Test
@@ -74,25 +77,32 @@ class AuthControllerTest {
         when(authService.register(any(String.class), any(String.class), any(String.class)))
                 .thenThrow(new RuntimeException("Email already registered"));
 
-        assertThrows(RuntimeException.class, () -> authController.register(registerRequestDTO));
-        verify(authService, times(1)).register("Test User", "test@example.com", "password123");
+        assertThrows(RuntimeException.class,
+                () -> authController.register(registerRequestDTO));
+
+        verify(authService, times(1))
+                .register("Test User", "test@example.com", "password123");
     }
 
     @Test
     void login_success() {
-        when(authService.login(any(LoginRequestDTO.class))).thenReturn(authResponseDTO);
+        when(authService.login(any(LoginRequestDTO.class)))
+                .thenReturn(authResponseDTO);
 
-        ResponseEntity<Void> response =
-                authController.login(loginRequestDTO);
+        ResponseEntity<Void> response = authController.login(loginRequestDTO);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNull(response.getBody());
 
-        String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+        String setCookie = response.getHeaders()
+                .getFirst(HttpHeaders.SET_COOKIE);
 
         assertNotNull(setCookie);
-        assertTrue(setCookie.contains("foodkart_token="));
+        assertTrue(setCookie.contains("foodkart_token=jwt-token"));
         assertTrue(setCookie.contains("HttpOnly"));
+        assertTrue(setCookie.contains("Path=/"));
+        assertTrue(setCookie.contains("SameSite=Lax"));
+
         verify(authService, times(1)).login(loginRequestDTO);
     }
 
@@ -101,13 +111,16 @@ class AuthControllerTest {
         when(authService.login(any(LoginRequestDTO.class)))
                 .thenThrow(new RuntimeException("Invalid credentials"));
 
-        assertThrows(RuntimeException.class, () -> authController.login(loginRequestDTO));
+        assertThrows(RuntimeException.class,
+                () -> authController.login(loginRequestDTO));
+
         verify(authService, times(1)).login(loginRequestDTO);
     }
 
     @Test
     void test_success() {
         String result = authController.test();
+
         assertEquals("Authenticated user", result);
     }
 
@@ -124,11 +137,17 @@ class AuthControllerTest {
 
     @Test
     void login_withMockMvc_success() throws Exception {
-        when(authService.login(any(LoginRequestDTO.class))).thenReturn(authResponseDTO);
+        when(authService.login(any(LoginRequestDTO.class)))
+                .thenReturn(authResponseDTO);
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequestDTO)))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(header().exists(HttpHeaders.SET_COOKIE))
+                .andExpect(header().string(
+                        HttpHeaders.SET_COOKIE,
+                        org.hamcrest.Matchers.containsString("foodkart_token=jwt-token")
+                ));
     }
 }
