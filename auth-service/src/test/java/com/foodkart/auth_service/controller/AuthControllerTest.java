@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -82,10 +82,17 @@ class AuthControllerTest {
     void login_success() {
         when(authService.login(any(LoginRequestDTO.class))).thenReturn(authResponseDTO);
 
-        ResponseEntity<AuthResponseDTO> result = authController.login(loginRequestDTO);
+        ResponseEntity<Void> response =
+                authController.login(loginRequestDTO);
 
-        assertEquals(HttpStatus.OK, result.getStatusCode());
-        assertEquals("jwt-token", result.getBody().getToken());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNull(response.getBody());
+
+        String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+
+        assertNotNull(setCookie);
+        assertTrue(setCookie.contains("foodkart_token="));
+        assertTrue(setCookie.contains("HttpOnly"));
         verify(authService, times(1)).login(loginRequestDTO);
     }
 
