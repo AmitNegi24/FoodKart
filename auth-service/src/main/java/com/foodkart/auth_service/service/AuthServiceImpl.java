@@ -2,6 +2,7 @@ package com.foodkart.auth_service.service;
 
 import com.foodkart.auth_service.dto.AuthResponseDTO;
 import com.foodkart.auth_service.dto.LoginRequestDTO;
+import com.foodkart.auth_service.dto.UserProfileDTO;
 import com.foodkart.auth_service.entity.User;
 import com.foodkart.auth_service.exception.AuthFailedException;
 import com.foodkart.auth_service.exception.EmailAlreadyExistsException;
@@ -16,6 +17,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -70,5 +73,20 @@ public class AuthServiceImpl implements AuthService {
             log.error("Authentication failed completely. Root cause: ", e); // This will print the exact error in your console
             throw new AuthFailedException("AuthService.INVALID_CREDENTIALS");
         }
+    }
+
+    @Override
+    public UserProfileDTO getCurrentUser(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return UserProfileDTO.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .active(user.isActive())
+                .build();
     }
 }

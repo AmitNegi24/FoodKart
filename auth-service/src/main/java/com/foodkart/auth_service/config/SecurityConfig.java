@@ -38,7 +38,9 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers(
                                 "/auth/register" ,
-                                "/auth/login" ,
+                                "/auth/login",
+                                "/auth/logout",
+                                "/auth/me",
                                 "/actuator/health",
                                 "/error")
                         .permitAll())

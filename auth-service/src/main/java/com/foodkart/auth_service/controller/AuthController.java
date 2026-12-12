@@ -3,6 +3,7 @@ package com.foodkart.auth_service.controller;
 import com.foodkart.auth_service.dto.AuthResponseDTO;
 import com.foodkart.auth_service.dto.LoginRequestDTO;
 import com.foodkart.auth_service.dto.RegisterRequestDTO;
+import com.foodkart.auth_service.dto.UserProfileDTO;
 import com.foodkart.auth_service.entity.User;
 import com.foodkart.auth_service.service.AuthService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -58,6 +60,35 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .build();
     }
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+
+        ResponseCookie cookie = ResponseCookie
+                .from("foodkart_token", "")
+                .httpOnly(true)
+                .secure(false) // Local development only
+                .path("/")
+                .sameSite("Lax")
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity
+                .noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileDTO> getCurrentUser(
+            Authentication authentication) {
+
+        UserProfileDTO user = authService.getCurrentUser(
+                authentication.getName()
+        );
+
+        return ResponseEntity.ok(user);
+    }
+
     @GetMapping("/test")
     public String test() {
         return "Authenticated user";
